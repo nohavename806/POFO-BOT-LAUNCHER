@@ -1,2 +1,2 @@
 # POFO-BOT-LAUNCHER
-POFO BOT — Own AI language model by POFO.
+POFO studio — Android prototype. Import individual files or ZIP/.pofo packages with index.html at the root. Files remain in private app storage. HTML is displayed offline. No Python/ONNX inference engine is implemented yet. Import only trusted packages. Build via Actions → Build Android APK → Run workflow. Download artifact and extract debug APK. Build has not been tested locally.
