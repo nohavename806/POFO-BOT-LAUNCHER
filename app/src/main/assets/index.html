@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+<title>POFO-BOT-LAUNCHER</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0b0e16;
+    --card: #171c29;
+    --accent: #7367ff;
+    --text: #ffffff;
+    --muted: #9ca5b8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+}
+
+.logo {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #7367ff, #35b7ff);
+    display: grid;
+    place-items: center;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+h1 {
+    font-size: 26px;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.card {
+    background: var(--card);
+    padding: 18px;
+    border-radius: 20px;
+    margin: 18px 0;
+}
+
+button {
+    width: 100%;
+    border: none;
+    padding: 16px;
+    margin-top: 10px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.secondary {
+    background: #292f42;
+}
+
+.file {
+    padding: 12px 0;
+    border-bottom: 1px solid #303647;
+    overflow-wrap: anywhere;
+}
+
+.small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.status {
+    color: #ffca69;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px 0;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo">P</div>
+
+<h1>POFO-BOT-LAUNCHER</h1>
+<p>Universal AI Launcher · v1.0</p>
+
+<div class="card">
+    <h2>Нейросеть</h2>
+    <div class="status" id="status">
+        Проверка файлов...
+    </div>
+
+    <p>
+        Импортируйте модель, токенизатор,
+        конфигурацию и дополнительные файлы.
+    </p>
+
+    <button onclick="importFiles()">
+        Импортировать файлы
+    </button>
+
+    <button class="secondary"
+            onclick="refresh()">
+        Обновить список
+    </button>
+</div>
+
+<div class="card">
+    <h2>Интерфейс</h2>
+
+    <p>
+        Загрузите собственный index.html
+        или пакет ZIP / POFO.
+    </p>
+
+    <button onclick="openInterface()">
+        Запустить интерфейс
+    </button>
+</div>
+
+<div class="card">
+    <h2>Установленные файлы</h2>
+    <div id="files">Нет файлов</div>
+</div>
+
+<div class="card">
+    <h2>О приложении</h2>
+    <p>
+        Версия: 1.0<br>
+        Разработчик: POFO studio<br>
+        Платформа: Android<br>
+        Режим: локальный
+    </p>
+</div>
+
+<footer>© 2026 POFO studio</footer>
+
+<script>
+function importFiles() {
+    if (window.POFO) {
+        POFO.importFiles();
+    }
+}
+
+function openInterface() {
+    if (window.POFO) {
+        POFO.loadInterface();
+    }
+}
+
+function refresh() {
+    const list = document.getElementById("files");
+    const status = document.getElementById("status");
+
+    if (!window.POFO) {
+        status.textContent = "Режим предварительного просмотра";
+        return;
+    }
+
+    const files = JSON.parse(POFO.getFiles());
+    list.replaceChildren();
+
+    if (!files.length) {
+        list.textContent = "Нет загруженных файлов";
+    }
+
+    files.forEach(file => {
+        const row = document.createElement("div");
+        row.className = "file";
+
+        const name = document.createElement("div");
+        name.textContent = file.name;
+
+        const size = document.createElement("div");
+        size.className = "small";
+        size.textContent =
+            (file.size / 1048576).toFixed(2) + " МБ";
+
+        row.append(name, size);
+        list.appendChild(row);
+    });
+
+    const model = files.some(file =>
+        /\.(pt|onnx|bin|gguf)$/i.test(file.name)
+    );
+
+    status.textContent = model
+        ? "Модель импортирована. Движок не подключён."
+        : "Модель не загружена";
+}
+
+refresh();
+</script>
+
+</body>
+</html>
